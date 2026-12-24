@@ -193,6 +193,61 @@ Projects/Lama-Bauwesen-WP/
 - `Lama OS/production/server/deployment/` enthält nur Deployment-Artefakte. Serverquellen werden nicht öffentlich ausgeliefert.
 - Server Monitor, Visual Master, Git Cockpit, System Radar und Sprachenprüfung haben eigene Unterbereiche, SCSS-/JS-Systeme, MD-Dateien und Production-Ziele unter Root Control.
 - Lama OS Web, Lama OS Portal, Customizer, Customization Settings, Root OS, Infinity Matrix und Root Control haben jeweils eigene SCSS-/JS-Systeme und Production-Ziele.
+- `lama-bauwesen/wp-content/themes/lamaOS/` ist das automatische WordPress-Deployment der Lama-OS-Production und kein zweiter Entwicklungsstand.
+- Root OS Production wird entweder direkt in Root OS oder über das Lama-OS-Portal verwendet. Es werden keine Modulkopien erzeugt.
+- Server Deployment stellt APIs und Datenpersistenz bereit, nicht die sichtbare Oberfläche.
+
+### 3.2 Darstellung, Integration und Datenfluss
+
+#### Lama OS Website
+
+```text
+Lama OS/development/
+web, portal, customizer, customization-settings
+        │ Build
+Lama OS/production/
+kompiliertes CSS, JS und Manifeste
+        │ automatisches Deployment
+lama-bauwesen/wp-content/themes/lamaOS/
+WordPress-Theme und sichtbare Lama-OS-Oberfläche
+```
+
+- Es gibt nur einen bearbeitbaren Quellstand in `Lama OS/development/`.
+- CSS und JS werden einmal gebaut und automatisch in den WordPress-Theme-Pfad übernommen.
+- Es werden keine manuell gepflegten Duplikate und keine zweite Entwicklungsstruktur erstellt.
+- `Lama OS/production/` und `lama-bauwesen/wp-content/themes/lamaOS/` sind Build- beziehungsweise Deployment-Ebenen ohne Git-Verbindung.
+
+#### Root OS direkte Ansicht und Portal
+
+```text
+Root OS/development/
+        │ Build
+Root OS/production/
+Modul-Bundles und Registry
+        ├── direkte Root-OS-Ansicht
+        └── Lama-OS-Portal über Server-RBAC und Mount-Slots
+```
+
+- Direkte Root-OS-Ansicht und Portal verwenden dieselben Production-Bundles.
+- Das Portal lädt nur autorisierte Modulreferenzen über die Server-RBAC und mountet sie in seinen Slots.
+- Es werden keine Root-OS-Module in das Portal kopiert.
+- Registrierte Personen und Mandanten sehen ausschließlich ihre freigegebenen Module.
+
+#### Server und projektbezogene Daten
+
+```text
+Lama OS, Root OS und Portal
+        │ kontrollierte APIs
+Lama OS Server mit PHP und Python
+        │ Authentifizierung, RBAC und Fachservices
+SQL-Datenbanken
+```
+
+- „Neu strukturiert“ bedeutet, dass die vorhandene Serveranbindung an die neue Hierarchie und das aktuelle Datenmodell angepasst wird. Es wird kein separates zweites Server-System angelegt.
+- Es werden keine parallelen Datenbanken oder doppelten Datenquellen angelegt; bestehende Daten bleiben über Adapter angebunden.
+- Interaktive Eingaben werden über die APIs gespeichert.
+- Projektbezogene Daten werden über Mandant, Projekt und Spektrum verknüpft und systematisch integriert.
+- Server Deployment enthält keine sichtbare Oberfläche, sondern APIs, Datenpersistenz und Audit.
 
 ## 4. Bereichs-, Git-, Dokumentations- und Build-Verbindungen
 
@@ -631,6 +686,9 @@ Die Zielarchitektur ist erst dann als umgesetzt zu betrachten, wenn:
 - alle neuen Zielordner liegen unter `Projects/Lama-Bauwesen-WP/`,
 - development enthält bearbeitbare Quellen mit Git und MD; production und `lama-bauwesen/wp-content/themes/lamaOS/` enthalten ausschließlich Ausgaben ohne Git,
 - jeder Produktionsbereich enthält `DOKUMENTATION.md`, `LOGIK.md` und `MANIFEST.json`,
+- Lama-OS-Production wird automatisch in `lama-bauwesen/wp-content/themes/lamaOS/` deployiert, ohne doppelte Quellen,
+- Root OS Production wird direkt und über das Portal aus denselben Bundles verwendet,
+- projektbezogene Daten werden über APIs und Mandant-, Projekt- und Spektrum-Zuordnungen gespeichert und integriert,
 - jeder Bereich besitzt eigene Git-Verbindung und eigene MD-Dateien als automatisch aktualisierte Clean-Version,
 - Server Monitor, Visual Master, Git Cockpit, System Radar und Sprachenprüfung sind in Oberfläche und MD-Dokumentation enthalten,
 - Root OS Shell, Root OS Backend und Lama OS eindeutig getrennt sind,
