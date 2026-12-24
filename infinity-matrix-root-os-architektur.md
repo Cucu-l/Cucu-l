@@ -74,10 +74,10 @@ Die Struktur soll:
 
 ## 5. Empfohlene Zielordnerstruktur
 
-Die folgende Struktur ist ein logischer Zielentwurf. Sie ist nicht als bestehender Ordnerbestand zu verstehen.
+Die folgende Struktur ist ein logischer Zielentwurf. Sie ist nicht als bestehender Ordnerbestand zu verstehen. `Root-OS/` ist die oberste Ordnerebene; `Infinity Matrix` ist keine separate Wurzel.
 
 ```text
-infinity-matrix-workspace/
+Root-OS/
 ├── development/
 │   ├── root-os/
 │   │   ├── src/
@@ -117,15 +117,15 @@ infinity-matrix-workspace/
 │   └── shared/
 │       ├── contracts/
 │       └── config/
-├── server/
-│   ├── php/
-│   ├── python/
-│   └── sql/
-├── build/
+├── production/
 │   ├── root-os/
 │   ├── infinity-matrix/
 │   ├── customization-settings/
 │   └── root-control/
+├── server/
+│   ├── php/
+│   ├── python/
+│   └── sql/
 ├── runtime/
 │   ├── manifests/
 │   └── cache/
@@ -135,11 +135,12 @@ infinity-matrix-workspace/
 
 ### Regeln für die Ordnerstruktur
 
+- `Root-OS/` ist die oberste Ordnerebene und enthält alle folgenden Bereiche.
 - `development/` enthält ausschließlich bearbeitbare Quelldateien.
-- `build/` enthält generierte Artefakte und wird nicht manuell bearbeitet.
+- `production/` enthält die generierten Endprodukte und wird nicht manuell bearbeitet.
 - `runtime/` enthält generierte Manifeste und Laufzeit-Cache-Dateien.
 - `server/` enthält serverseitige Technologien und nicht browserladbare Logik.
-- Root OS, Infinity Matrix und Customization Settings haben getrennte Build-Ziele.
+- Root OS, Infinity Matrix, Customization Settings und Root Control haben getrennte Quell- und Produktionsziele.
 
 ## 6. Master-Reiter und Spektren
 
@@ -283,7 +284,7 @@ Der Build-Prozess folgt konzeptionell diesen Schritten:
 6. Laufzeit-Manifeste erzeugen.
 7. Interaktions-, Berechtigungs- und Regressionstests ausführen.
 
-Die Ausgabe erfolgt als minifiziertes JavaScript (`*.min.js`) und minifiziertes CSS (`*.min.css`). **MinJS ist dabei als minifiziertes JavaScript zu verstehen, nicht als separate Programmiersprache.**
+Die Ausgabe erfolgt in `Root-OS/production/` als minifiziertes JavaScript (`*.min.js`) und minifiziertes CSS (`*.min.css`). **MinJS ist dabei als minifiziertes JavaScript zu verstehen, nicht als separate Programmiersprache.**
 
 Minification darf die Interaktivität nicht verändern. Event-Bindings, Datenattribute, Routing und Modul-Laden müssen nach dem Build getestet werden. Konkrete Build-Befehle werden erst nach Erkennen des vorhandenen Build-Systems festgelegt.
 
@@ -341,7 +342,7 @@ Die Zielarchitektur ist erst dann als umgesetzt zu betrachten, wenn:
 
 - alle tatsächlich vorhandenen Module im kanonischen Register erfasst sind,
 - keine alten Projektnamen und keine M-Nummern in der sichtbaren Oberfläche erscheinen,
-- Root OS, Infinity Matrix und Customization Settings getrennte Quell- und Build-Ziele haben,
+- Root OS, Infinity Matrix, Customization Settings und Root Control getrennte Quell- und Produktionsziele haben,
 - aktive, passive und On-Demand-Module nachweisbar unterschiedlich behandelt werden,
 - Vollbild nur den Inhalt des ausgewählten Moduls zeigt,
 - die Code-Ansicht berechtigt und sicher ist,
