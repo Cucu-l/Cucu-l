@@ -1,185 +1,291 @@
-# Root OS – Architektur-, Integrations- und Auslieferungsspezifikation
+# Root OS und Lama OS – Architektur-, Integrations- und Auslieferungsspezifikation
 
 > **Status:** Zielarchitektur für Strukturierung und spätere Implementierung
 >
 > **Grundlage:** Hochgeladener Ebene-0-Prompt `antigravity-prompt-lama-bauwesen-wp-root-os-geruest.md`
 >
-> **Abgrenzung:** Dieses Dokument definiert Struktur, Schnittstellen und Auslieferungslogik. Es behauptet keine bereits erfolgte Code-Integration und erzeugt keine Apps oder Programme.
+> **Abgrenzung:** Dieses Dokument definiert Struktur, Schnittstellen und Auslieferung. Es behauptet keine bereits erfolgte Code-Integration und erzeugt keine Apps oder Programme.
 
 ## 1. Ziel und leitende Entscheidungen
 
-Diese Spezifikation verbindet die vorhandenen fachlichen und technischen Bauteile zu einer durchgängigen Struktur:
+Diese Spezifikation trennt zwei zusammenwirkende, aber eigenständige Systeme:
 
-- Der Ebene-0-Prompt wird zuerst angewendet und definiert Systemverfassung, Integrationspfad und Shell-Grundstruktur.
-- Diese Architekturspezifikation ergänzt die Struktur um Development-/Production-Trennung, Bestandsanbindungen, Build und plattformübergreifende Auslieferung.
-- Root OS Shell stellt Routing, Modulregister, Navigation und Mount-Slots.
-- Infinity Matrix enthält die fachlichen Module und Rechenkern-Anbindungen.
-- Customization Settings enthält Design-Tokens und Einstellungen.
-- Root Control enthält Überwachung, Signale, Git- und Build-Status.
-- Server und Datenbanken bleiben serverseitig und werden nicht direkt aus Clients aufgerufen.
-- Web, Desktop und mobile Apps verwenden dieselben fachlichen Verträge und Produktionsobjekte.
+- **Lama OS** ist die vorhandene WordPress-/Website-Ebene mit Web-Ansicht, Portal, Customizern, Customization Settings und Serveranbindung.
+- **Root OS** ist das neue Infinity-Matrix-System mit Shell, Master-Reitern, Spektren, Modulregister und fachlichen Modulen.
+- Beide Systeme haben eigene Development- und Production-Bereiche.
+- Jeder UI-Bereich besitzt eigene SCSS-/JS-Quellen, eigene Build-Ausgaben und eigene MD-Dokumentation.
+- Alle neuen Zielordner liegen unter `Projects/Lama-Bauwesen-WP/`.
+- Bestehende Ordner außerhalb dieser Wurzel werden nur als Quellen für Adapter verwendet.
+- Die Serveranbindung liegt logisch und strukturell unter Lama OS, nicht als separates System oberhalb der Projektwurzel `Projects/Lama-Bauwesen-WP/`.
+- Das Lama-OS-Portal zeigt registrierten Personen und Mandanten ausschließlich die Module, die durch Rolle, Mandant, Projekt und Spektrum freigegeben sind.
 
-**Kernaussage:** Root OS Shell und die gemeinsamen Clients werden in TypeScript umgesetzt. PHP 8, Python und SQL bleiben serverseitig. Tauri ist das empfohlene Desktop-Ziel für macOS und Windows, Capacitor das empfohlene mobile Ziel für Android und iOS. Geschützte Inhalte werden nur mit gültiger Online-Session geladen.
+**Kernaussage:** Lama OS und Root OS werden nicht zu einem einzigen Production-Ordner zusammengeführt. Ihre Production-Bereiche bleiben getrennt, werden aber über klare Schnittstellen miteinander verbunden.
 
 ### 1.1 Quellen und Vorrang
 
 | Vorrang | Quelle | Verbindliche Aufgabe |
 |---|---|---|
-| 1 | Hochgeladener Ebene-0-Prompt `antigravity-prompt-lama-bauwesen-wp-root-os-geruest.md` | Systemverfassung, Integrationspfad, Shell-Grundstruktur, RBAC-Grundsätze und Prompt-Hierarchie |
-| 2 | Referenz-HTML `lama_infinity_matrix_root_os_bauspektren_switcher.html` | Verbindliche Referenz für visuelle und interaktive Details des Shell-Gerüsts |
-| 3 | Diese Architekturspezifikation | Ergänzt Development-/Production-Struktur, Bestandsanbindungen, Build und plattformübergreifende Auslieferung |
-| 4 | Vorhandene Root-OS-, Lean- und Infinity-Matrix-Dokumente | Fachregeln, RBAC, Onboarding, Audit, Rechenkern und Statuslogik über definierte Schnittstellen |
+| 1 | Hochgeladener Ebene-0-Prompt `antigravity-prompt-lama-bauwesen-wp-root-os-geruest.md` | Systemverfassung, Integrationspfad für Root OS, Shell-Grundstruktur, RBAC-Grundsätze und Prompt-Hierarchie |
+| 2 | Referenz-HTML `lama_infinity_matrix_root_os_bauspektren_switcher.html` | Verbindliche Referenz für visuelle und interaktive Details des Gerüsts der Root OS Shell |
+| 3 | Diese Architekturspezifikation | Trennt Lama OS und Root OS, definiert Development/Production, Git-, Build-, Portal- und Serververbindungen |
+| 4 | Vorhandene Root-OS-, Lean-, Lama-OS- und Infinity-Matrix-Dokumente | Fachregeln, RBAC, Onboarding, Audit, Rechenkern und Statuslogik über definierte Schnittstellen |
 
-**Konfliktregel:** Der Ebene-0-Prompt ist die Verfassung für Struktur und Systemregeln. Die Referenz-HTML ist die Referenz für visuelle und interaktive Details. Diese Spezifikation ergänzt, ohne die Verfassung zu ersetzen. Ein Widerspruch wird nicht stillschweigend aufgelöst, sondern als ausdrückliche Änderung der Ebene-0-Verfassung behandelt.
+**Konfliktregel:** Der Ebene-0-Prompt ist die Verfassung für Root OS. Die Referenz-HTML ist die Referenz für visuelle und interaktive Details. Diese Spezifikation ergänzt beide, ohne die Verfassung zu ersetzen. Ein Widerspruch wird als ausdrückliche Änderung der Ebene-0-Verfassung behandelt.
 
 ## 2. Begriffliche Klarstellung
 
-Die Begriffe werden getrennt verwendet, damit Shell, Backend, Website und Fachmodule nicht vermischt werden:
-
 | Begriff | Bedeutung in dieser Spezifikation |
 |---|---|
-| **Root OS** | Übergeordnete logische Systemebene aus Shell, Backend und Integrationen |
-| **Root OS Shell** | Orchestrierung im Ordner `Projects/Lama-Bauwesen-WP/Root OS/`: Routing, Modulregister, Navigation, Mount-Slots und clientseitige Darstellung |
-| **Root OS Backend** | Serverseitige Durchsetzung von Regeln, Berechtigungen, Speicherung, Versionierung und Audit |
-| **Lama OS** | Vorhandene Website-/Frontend-Integration für Information, Registrierung, Einwilligung und Anzeige |
-| **Infinity Matrix** | Fachmodule, Rechenkern und Integrationsadapter; nicht mit der Shell gleichzusetzen |
+| **Lama OS** | Vorhandene WordPress-/Website-Ebene mit Web-Ansicht, Portal, Customizern, Customization Settings und Serveranbindung |
+| **Root OS** | Neues Infinity-Matrix-System mit Shell, Backend-Schnittstellen, Modulregister und fachlichen Modulen |
+| **Root OS Shell** | Orchestrierung in `Projects/Lama-Bauwesen-WP/Root OS/`: Routing, Registry, Slots, Navigation und Mount-Punkte |
+| **Root OS Backend** | Serverseitige Durchsetzung von Berechtigungen, Speicherung, Versionierung und Audit |
+| **Infinity Matrix** | Fachmodule und Rechenkern des Root-OS-Systems; nicht mit der Shell gleichzusetzen |
 | **Customization Settings** | Design-Tokens, Theme und Einstellungen; keine Fachlogik |
 | **Root Control** | Betrieb, Überwachung, Signale, Git- und Build-Status; nur für berechtigte Betriebsbenutzer |
-| **Server / Data** | Serverseitige APIs, Authentifizierung, Fachservices, Rechenkern und Datenzugriffe außerhalb des öffentlichen Web-Roots |
+| **Portal** | Benutzer- und Mandantenportal innerhalb von Lama OS; zeigt nur autorisierte Root-OS-Module |
+| **Server / Data** | PHP-, Python- und SQL-Komponenten unter Lama OS; nicht Teil des öffentlichen Web-Roots |
 
-Die sichtbare Produktbezeichnung bleibt **Infinity Matrix**. Technische Integrationsnamen bleiben in Pfaden und Schnittstellen erhalten, werden aber nicht als neue sichtbare Modulnamen verwendet.
+Die sichtbare Produktbezeichnung der neuen fachlichen Systematik bleibt **Infinity Matrix**. Technische Integrationsnamen bleiben in Pfaden und Schnittstellen erhalten, werden aber nicht als neue sichtbare Modulnamen verwendet.
+
+Die spätere Integration des Gesamtsystems in ein anderes WordPress- oder Zielsystem ist eine separate Migrationsphase. Sie wird nicht mit der aktuellen Basis vermischt.
 
 ## 3. Kanonische Zielhierarchie
 
 Die folgende Struktur ist ein Zielentwurf. Sie ist nicht als bestehender Ordnerbestand zu verstehen.
 
 ```text
-Projects/
-├── Lama-Bauwesen-WP/
-│   └── Root OS/
-│       ├── 00_ROOT_OS_GERUEST_PROMPT.md
-│       ├── ROOT_OS_DOKUMENTATION.md
-│       ├── infinity-matrix-root-os-architektur.md
-│       ├── reference/
-│       │   └── lama_infinity_matrix_root_os_bauspektren_switcher.html
-│       ├── core/
-│       │   ├── RootOsShell.*
-│       │   ├── CORE_DOKUMENTATION.md
-│       │   └── Shell-Controller
-│       ├── registry/
-│       │   ├── masterReiterRegistry.*
-│       │   └── REGISTRY_DOKUMENTATION.md
-│       ├── slots/
-│       │   ├── ModuleSlot.*
-│       │   └── SLOTS_DOKUMENTATION.md
-│       ├── index.*
-│       ├── development/
-│       │   └── infinity-matrix-workspace/
-│       │       ├── root-os/
-│       │       ├── infinity-matrix/
-│       │       ├── customization-settings/
-│       │       ├── root-control/
-│       │       └── shared/
-│       └── production/
-│           └── infinity-matrix-workspace/
-│               ├── root-os/
-│               ├── infinity-matrix/
-│               ├── customization-settings/
-│               ├── root-control/
-│               └── shared/
-├── Lama Infinity Matrix/
-└── Root-OS-Server/
-    ├── php/
-    ├── python/
-    ├── sql/
-    └── runtime/
+Projects/Lama-Bauwesen-WP/
+├── Lama OS/
+│   ├── LAMA_OS_DOKUMENTATION.md
+│   ├── development/
+│   │   ├── web/
+│   │   │   ├── scss/
+│   │   │   ├── js/
+│   │   │   └── WORDPRESS_DOKUMENTATION.md
+│   │   ├── portal/
+│   │   │   ├── scss/
+│   │   │   ├── js/
+│   │   │   └── PORTAL_DOKUMENTATION.md
+│   │   ├── customizer/
+│   │   │   ├── scss/
+│   │   │   ├── js/
+│   │   │   └── CUSTOMIZER_DOKUMENTATION.md
+│   │   ├── customization-settings/
+│   │   │   ├── scss/
+│   │   │   ├── js/
+│   │   │   └── CUSTOMIZATION_SETTINGS_DOKUMENTATION.md
+│   │   └── server/
+│   │       ├── php/
+│   │       ├── python/
+│   │       ├── sql/
+│   │       ├── runtime/
+│   │       └── SERVER_DOKUMENTATION.md
+│   └── production/
+│       ├── web/
+│       ├── portal/
+│       │   ├── css/
+│       │   └── js/
+│       ├── customizer/
+│       │   ├── css/
+│       │   └── js/
+│       ├── customization-settings/
+│       │   ├── css/
+│       │   └── js/
+│       └── server/
+│           └── deployment/
+├── Root OS/
+│   ├── 00_ROOT_OS_GERUEST_PROMPT.md
+│   ├── ROOT_OS_DOKUMENTATION.md
+│   ├── infinity-matrix-root-os-architektur.md
+│   ├── reference/
+│   │   └── lama_infinity_matrix_root_os_bauspektren_switcher.html
+│   ├── core/
+│   │   ├── RootOsShell.*
+│   │   ├── CORE_DOKUMENTATION.md
+│   │   └── Shell-Controller
+│   ├── registry/
+│   │   ├── masterReiterRegistry.*
+│   │   └── REGISTRY_DOKUMENTATION.md
+│   ├── slots/
+│   │   ├── ModuleSlot.*
+│   │   └── SLOTS_DOKUMENTATION.md
+│   ├── index.*
+│   ├── development/
+│   │   └── infinity-matrix-workspace/
+│   │       ├── root-os/
+│   │       │   ├── scss/
+│   │       │   ├── js/
+│   │       │   └── ROOT_OS_COMPOSITION_DOKUMENTATION.md
+│   │       ├── infinity-matrix/
+│   │       │   ├── scss/
+│   │       │   ├── js/
+│   │       │   └── INFINITY_MATRIX_DOKUMENTATION.md
+│   │       ├── customization-settings/
+│   │       │   ├── scss/
+│   │       │   ├── js/
+│   │       │   └── CUSTOMIZATION_SETTINGS_DOKUMENTATION.md
+│   │       ├── root-control/
+│   │       │   ├── scss/
+│   │       │   ├── js/
+│   │       │   └── ROOT_CONTROL_DOKUMENTATION.md
+│   │       └── shared/
+│   │           ├── contracts/
+│   │           └── SHARED_DOKUMENTATION.md
+│   └── production/
+│       └── infinity-matrix-workspace/
+│           ├── root-os/
+│           ├── infinity-matrix/
+│           ├── customization-settings/
+│           ├── root-control/
+│           └── shared/
 ```
-
-Der Baum beschreibt die Zielintegration neuer Shell- und Workspace-Strukturen. Vorhandene Repositories werden nicht verschoben oder kopiert; ihre Anbindung erfolgt über Adapter, Manifeste und APIs.
 
 ### 3.1 Hierarchieregeln
 
-- `Projects/Lama-Bauwesen-WP/Root OS/` ist die kanonische Integrationswurzel für den Ebene-0-Prompt.
-- `infinity-matrix-workspace/` ist nur eine Unterebene innerhalb von `development/` und `production/`, nicht die oberste Wurzel.
-- Die Dateien `00_ROOT_OS_GERUEST_PROMPT.md`, `ROOT_OS_DOKUMENTATION.md`, `reference/`, `core/`, `registry/`, `slots/` und `index.*` bleiben am Integrationswurzelverzeichnis.
+- `Projects/Lama-Bauwesen-WP/` ist die kanonische Projektwurzel für die aktuelle Basis.
+- `Lama OS/` und `Root OS/` sind zwei eigenständige Hauptbereiche innerhalb dieser Projektwurzel.
+- `Lama OS/development/` enthält ausschließlich bearbeitbare Lama-OS-Quellen.
+- `Lama OS/production/` enthält ausschließlich generierte Lama-OS-Ausgaben.
+- `Root OS/development/` und `Root OS/production/` bilden dasselbe Trennungsprinzip für das neue Root-OS-System.
+- `infinity-matrix-workspace/` ist nur eine Unterebene innerhalb von Root OS, nicht die oberste Wurzel.
+- Die Root-OS-Dateien `00_ROOT_OS_GERUEST_PROMPT.md`, `ROOT_OS_DOKUMENTATION.md`, `reference/`, `core/`, `registry/`, `slots/` und `index.*` bleiben am Root-OS-Integrationswurzelverzeichnis.
 - `core/` enthält die gemeinsame Root OS Shell-Engine genau einmal.
-- `development/infinity-matrix-workspace/root-os/` enthält nur die Root-OS-spezifische Komposition und den Bootstrap und verwendet `core/`; es entsteht keine zweite allgemeine Shell-Engine.
-- `development/infinity-matrix-workspace/` enthält ausschließlich bearbeitbare Quellen für Fachmodule, Einstellungen, Betrieb und gemeinsame Verträge.
-- `production/infinity-matrix-workspace/root-os/` ist das Ergebnis der Generierung aus `core/` und der Root-OS-spezifischen Komposition.
-- `production/infinity-matrix-workspace/` enthält generierte Endprodukte und wird nicht manuell bearbeitet.
-- `Root-OS-Server/` liegt außerhalb des öffentlichen Web-Roots. Servercode, Datenbankskripte und Laufzeitdaten werden nicht mit den Browser-Assets ausgeliefert.
-- Root OS Shell, Infinity Matrix, Customization Settings und Root Control haben getrennte Quell- und Produktionsziele.
-- `development/` und `production/` sind zusätzliche Workspace- und Build-Ebenen. Sie ersetzen `core/`, `registry/` oder `slots/` nicht.
+- `Root OS/development/infinity-matrix-workspace/root-os/` enthält nur die Root-OS-spezifische Komposition und den Bootstrap und verwendet `core/`; es entsteht keine zweite allgemeine Shell-Engine.
+- `shared/` enthält nur gemeinsame Verträge und Typen, keine doppelten SCSS-/JS-Oberflächenlogiken.
+- `Lama OS/development/server/` enthält die Serverquellen für Lama OS und Root OS.
+- `Lama OS/production/server/deployment/` enthält nur Deployment-Artefakte. Serverquellen werden nicht öffentlich ausgeliefert.
+- Lama OS Web, Lama OS Portal, Customizer, Customization Settings, Root OS, Infinity Matrix und Root Control haben jeweils eigene SCSS-/JS-Systeme und Production-Ziele.
 
-## 4. Verbindungsgrafik und Quellenmatrix
+## 4. Bereichs-, Git-, Dokumentations- und Build-Verbindungen
 
-### 4.1 Durchgängige Verbindung
+### 4.1 Bereichsmatrix
 
-```text
-Ebene-0-Prompt und Referenz-HTML
-        │
-        ▼
-Root OS Shell in core/
-        │
-        ▼
-Registry und Slots
-6 Master-Reiter · 10 Spektrum-Slots · View-/Input-Trennung
-        │
-        ▼
-Development Workspace
-Root-OS-spezifische Komposition · Infinity Matrix · Customization Settings
-Root Control · gemeinsame Verträge
-        │
-        ▼
-Production Workspace
-generierte Shell-, Modul-, Settings- und Control-Artefakte
-        │
-        ▼
-Browser · Tauri für macOS/Windows · Capacitor für Android/iOS
-        │
-        ▼
-Root OS Backend und Root-OS-Server mit APIs, RBAC und Daten
-```
+Die Remote-Namen sind Zielbezeichnungen für das neue Root-OS-Matrix-System. Die tatsächlichen Repository-URLs werden aus dem Bestandsaudit übernommen und nicht erfunden.
 
-### 4.2 Quellen- und Verbindungsmatrix
+| Bereich | Git-Verbindung als Ziel | Dokumentation im Bereich | Development → Production |
+|---|---|---|---|
+| Lama OS Web | Remote `lama-os` für die bestehende WordPress-/Lama-OS-Basis | `Lama OS/LAMA_OS_DOKUMENTATION.md` und `Lama OS/development/web/WORDPRESS_DOKUMENTATION.md` | `Lama OS/development/web/` → `Lama OS/production/web/` |
+| Lama OS Portal | Remote `portal` für Portal und Mandantenansichten | `Lama OS/development/portal/PORTAL_DOKUMENTATION.md` | `Lama OS/development/portal/` → `Lama OS/production/portal/` |
+| Customizer | Remote `customizer` oder klarer Bereich im Lama-OS-Repository | `Lama OS/development/customizer/CUSTOMIZER_DOKUMENTATION.md` | `Lama OS/development/customizer/` → `Lama OS/production/customizer/` |
+| Customization Settings Lama OS | Remote `customization-settings` oder klarer Bereich im Lama-OS-Repository | `Lama OS/development/customization-settings/CUSTOMIZATION_SETTINGS_DOKUMENTATION.md` | `Lama OS/development/customization-settings/` → `Lama OS/production/customization-settings/` |
+| Server | Remote `server` unter Lama OS | `Lama OS/development/server/SERVER_DOKUMENTATION.md` | `Lama OS/development/server/` → `Lama OS/production/server/deployment/` |
+| Root OS | Remote `origin` für das neue Root-OS-Matrix-Repository | `Root OS/ROOT_OS_DOKUMENTATION.md` sowie `CORE_DOKUMENTATION.md`, `REGISTRY_DOKUMENTATION.md` und `SLOTS_DOKUMENTATION.md` | `Root OS/development/` → `Root OS/production/` |
+| Infinity Matrix | Remote `infinity-matrix` für fachliche Module und Rechenkern | `Root OS/development/infinity-matrix-workspace/infinity-matrix/INFINITY_MATRIX_DOKUMENTATION.md` | `Root OS/development/infinity-matrix-workspace/infinity-matrix/` → `Root OS/production/infinity-matrix-workspace/infinity-matrix/` |
+| Customization Settings Root OS | Remote `customization-settings` oder klarer Bereich im Root-OS-Repository | `Root OS/development/infinity-matrix-workspace/customization-settings/CUSTOMIZATION_SETTINGS_DOKUMENTATION.md` | `Root OS/development/infinity-matrix-workspace/customization-settings/` → `Root OS/production/infinity-matrix-workspace/customization-settings/` |
+| Root Control | Remote `root-control` für Monitoring und Betrieb | `Root OS/development/infinity-matrix-workspace/root-control/ROOT_CONTROL_DOKUMENTATION.md` | `Root OS/development/infinity-matrix-workspace/root-control/` → `Root OS/production/infinity-matrix-workspace/root-control/` |
+
+### 4.2 Git-Regeln
+
+- Das neue Root-OS-Matrix-Repository erhält die Bestandsbereiche als benannte Remotes oder Adapterverbindungen.
+- Jeder Bereich behält seine eigene Git-Historie und seine eigene Dokumentation.
+- Development-Änderungen werden auf Bereichsbranches bearbeitet und anschließend in den jeweiligen Release-Prozess übernommen.
+- Production-Dateien werden nicht manuell bearbeitet. Sie entstehen durch Build und werden als Release- oder Tag-Artefakte abgelegt.
+- Die Root-OS-Masterdokumentation verlinkt die MD-Dateien aller Bereiche; jede Bereichsdokumentation verlinkt zurück zur jeweiligen Masterdokumentation.
+- Der Dokumentations-Prompt eines Bereichs muss alle MD-Dateien seines eigenen Bereichs berücksichtigen.
+
+### 4.3 Eigenständige SCSS-/JS-Systeme
+
+Jeder UI-Bereich besitzt in `development/` eigene Ordner `scss/` und `js/`:
+
+- Lama OS Web
+- Lama OS Portal
+- Customizer
+- Customization Settings Lama OS
+- Root OS Komposition
+- Infinity Matrix
+- Customization Settings Root OS
+- Root Control
+
+Die Builds werden bereichsweise ausgeführt:
+
+1. SCSS des Bereichs kompilieren.
+2. JS/TypeScript des Bereichs bündeln und transpilieren.
+3. Customizer und Customization Settings des Bereichs einbinden.
+4. Produktionsassets mit Version und Hash erzeugen.
+5. Abhängigkeiten und Berechtigungen testen.
+6. Nur die betroffenen Production-Bereiche aktualisieren.
+
+Gemeinsame Verträge in `shared/` dürfen verwendet werden; vollständige SCSS-/JS-Oberflächenlogik darf nicht dupliziert werden.
+
+## 5. Quellen- und Verbindungsmatrix
 
 Die folgenden Bestandsbezüge stammen aus den bereitgestellten Dokumenten. Ihre tatsächliche Ordnerexistenz und Struktur müssen im Code-Audit bestätigt werden.
 
 | Quelle oder Bereich | Direkter Bezug | Verbindungslogik |
 |---|---|---|
-| Hochgeladener Ebene-0-Prompt `antigravity-prompt-lama-bauwesen-wp-root-os-geruest.md` | Ziel: `Projects/Lama-Bauwesen-WP/Root OS/00_ROOT_OS_GERUEST_PROMPT.md` | Definiert die oberste Struktur- und Prompt-Governance; tiefere Prompts dürfen sie nicht aushebeln |
-| Referenz-HTML | Ziel: `Projects/Lama-Bauwesen-WP/Root OS/reference/lama_infinity_matrix_root_os_bauspektren_switcher.html` | Liefert visuelle und interaktive Referenz für Shell, Switcher, Navigation und Design |
-| Diese Architekturspezifikation | Ziel: `Projects/Lama-Bauwesen-WP/Root OS/infinity-matrix-root-os-architektur.md` | Soll von `ROOT_OS_DOKUMENTATION.md` verlinkt werden und ergänzt die Ebene-0-Verfassung |
-| Root OS Shell | `core/` und `development/infinity-matrix-workspace/root-os/` → `production/infinity-matrix-workspace/root-os/` | Gemeinsame Engine und Root-OS-spezifische Komposition werden zu einem Produktionsbundle verbunden |
-| Infinity Matrix | Vorhandener Fach-/Rechenkern → `development/infinity-matrix-workspace/infinity-matrix/` | Wird über typisierte Adapter und API-Verträge eingebunden; keine Kopie der Engines |
-| `Lama-Bauwesen-WP` / Lama OS | `Root OS/index.*` | Mountet die Shell in der Website und übernimmt Registrierung, Information und Einwilligung |
-| `LAMA-OS-THEME-DEV` | Ziel: `development/infinity-matrix-workspace/customization-settings/` | Liefert Tokens und Einstellungen an Shell und Module; keine Fachberechnungen |
-| `lama-portal-module` | Ziel: Root OS Backend und deklarative Registry/RBAC | Stellt Portal- und Mandantendienste über kontrollierte APIs bereit |
-| `lama-lbpr-visual-master` | Ziel: `core/` und der Visual-Zone von `slots/` | Stellt Visualisierungen on-demand bereit und verwendet die gemeinsame Shell |
-| `lama-server-monitor` | Ziel: `development/infinity-matrix-workspace/root-control/` und serverseitige Monitoring-Agents | Liefert Metriken und Health-Status; nur im Operations-Kontext |
-| `lama-system-radar` | Ziel: `development/infinity-matrix-workspace/root-control/` und serverseitige Signal-Dienste | Liefert Alarme und Signale mit rollenspezifischer Freigabe |
-| `lama-git-cockpit` | Ziel: `development/infinity-matrix-workspace/root-control/` und serverseitige Git-/Build-Dienste | Zeigt Änderungs- und Build-Status; nur für berechtigte Betriebsbenutzer |
-| `LAMA-SQL-SERVERS` | Ziel: `Root-OS-Server/sql/` und serverseitige Daten-APIs | Datenzugriff ausschließlich serverseitig; keine direkte Datenbankverbindung aus Clients |
-| Server-APIs und Rechenkern | `Root-OS-Server/php/` und `Root-OS-Server/python/` | Stellen Authentifizierung, Fachservices und Berechnungen über kontrollierte Verträge bereit |
-| Desktop- und Mobile-Clients | `production/infinity-matrix-workspace/` | Verwenden dieselben Produktionsobjekte und dieselben Server-Verträge |
+| Hochgeladener Ebene-0-Prompt | Ziel: `Root OS/00_ROOT_OS_GERUEST_PROMPT.md` | Definiert die oberste Root-OS-Struktur und Prompt-Governance |
+| Referenz-HTML | Ziel: `Root OS/reference/lama_infinity_matrix_root_os_bauspektren_switcher.html` | Liefert visuelle und interaktive Referenz für Shell, Switcher, Navigation und Design |
+| Diese Architekturspezifikation | Ziel: `Root OS/infinity-matrix-root-os-architektur.md` | Wird von `ROOT_OS_DOKUMENTATION.md` verlinkt und trennt Lama OS und Root OS |
+| `Lama-Bauwesen-WP` / Lama OS | `Lama OS/development/web/` → `Lama OS/production/web/` | WordPress- und Website-Integration bleibt in Lama OS |
+| Genannter Bestandsordner `Lama OS-Film-Dev` | Mögliche Quelle für `Lama OS/development/`; Pfad im Audit zu bestätigen | Liefert Lama-OS-SCSS-/JS-Quellen; wird nicht als neue übergeordnete Zielwurzel verwendet |
+| `LAMA-OS-THEME-DEV` | `Lama OS/development/customizer/` und `Lama OS/development/customization-settings/` | Liefert Theme, Tokens und Customizer-Logik an Lama OS |
+| `lama-portal-module` | `Lama OS/development/portal/` und Server-APIs | Stellt Portal- und Mandantendienste bereit; Production in `Lama OS/production/portal/` |
+| Infinity Matrix / bestehender Fach- und Rechenkern | `Root OS/development/infinity-matrix-workspace/infinity-matrix/` | Wird über typisierte Adapter und API-Verträge eingebunden; Production im Root-OS-Bereich |
+| `lama-lbpr-visual-master` | Root OS `core/` für Shell-Mount und `infinity-matrix/` für fachliche Visualisierung | Stellt Visualisierungen on-demand bereit und verwendet die gemeinsame Shell |
+| `lama-server-monitor` | Root OS `root-control/` und Lama-OS-Server | Liefert Metriken und Health-Status; nur im Operations-Kontext |
+| `lama-system-radar` | Root OS `root-control/` und Lama-OS-Server | Liefert Alarme und Signale mit rollenspezifischer Freigabe |
+| `lama-git-cockpit` | Root OS `root-control/` und serverseitige Git-/Build-Dienste | Zeigt Änderungs- und Build-Status; nur für berechtigte Betriebsbenutzer |
+| `LAMA-SQL-SERVERS` | `Lama OS/development/server/sql/` | Datenzugriff ausschließlich serverseitig; keine direkte Datenbankverbindung aus Clients |
+| Server-APIs und Rechenkern | `Lama OS/development/server/php/` und `Lama OS/development/server/python/` | Stellen Authentifizierung, Fachservices und Berechnungen über kontrollierte Verträge bereit |
+| Bisheriger Serverbereich in der bisherigen Projects-Hierarchie | Bestehende Quelle; neue logische Anbindung unter `Lama OS/development/server/` | Keine separate neue Serverwurzel oberhalb der Projektwurzel |
+| Desktop- und Mobile-Clients | Root-OS Production und Lama-OS-APIs | Verwenden dieselben Bereichsproduktionsobjekte und Server-Verträge |
 
-### 4.3 Bestandslogik, die nicht verloren geht
+## 6. Bestandslogik, die nicht verloren geht
 
 Die folgenden Punkte sind aus den Ausgangsdokumenten übernommene Anforderungen. Ihre technische Umsetzung und der tatsächliche Bestandsstand sind im Code-Audit zu prüfen.
 
-- Die in den Ausgangsdokumenten beschriebene WordPress-Customizer-Live-Bridge und die Runtime-Umschaltung zwischen WP- und Standalone-Modus bleiben über Adapter erhalten. Einstellungen werden über einen versionierten Settings-Dienst mit klarer Quelle und Konfliktregel geführt, nicht durch unkontrolliertes doppeltes Schreiben.
+- Die beschriebene WordPress-Customizer-Live-Bridge und die Runtime-Umschaltung zwischen WP- und Standalone-Modus bleiben über Adapter erhalten. Einstellungen werden über einen versionierten Settings-Dienst mit klarer Quelle und Konfliktregel geführt, nicht durch unkontrolliertes doppeltes Schreiben.
 - Autoritative, GoBD-relevante kaufmännische Berechnungen bleiben deterministisch mit `Decimal`/BCMath im Calculation Kernel, einschließlich `calc_hash` und unveränderlichem `lineage_id` als UUIDv7. Browser-Berechnungen sind nur Vorschau.
 - Der zentrale Schnittstellen-Bus mit `LamaApiGateway`, `LamaAuthGuard`, `MatrixBridgeService` und `LamaDbPool` wird über Server-Verträge angebunden.
-- Die in den Ausgangsdokumenten genannten Fachmodule M01–M19, vier Zonen, acht SQL-Domänen, 38 gemeinsamen Schlüssel, DIN 276, HOAI LP 1–9 und Stage-Gates bleiben als Domänen-, RBAC- und Audit-Anforderungen erhalten. Ihre tatsächlichen Definitionen sind im Code-Audit zu prüfen; technische Quell-IDs sind nicht sichtbar, sichtbare Namen folgen dem kanonischen Register.
-- Vier Monolithen werden ausschließlich hinter abwärtskompatiblen Re-Export-Fassaden zerlegt. Es erfolgt keine Löschung oder inkompatible Änderung bestehender Dateien, Engines, Tabellen oder Routen.
-- Die in den Ausgangsdokumenten genannten Performance-Maßnahmen wie Route-Chunks, Dynamic Imports, Critical CSS, Web Worker, Virtual Scrolling, Prefetching und Caching beziehungsweise OPcache bleiben über Build- und Server-Adapter bestehen und werden gemessen.
-- Die dort genannten SQL-Endpunkte MariaDB `:3306`, MySQL-Mirror `:3308`, PostgreSQL `:5432` und MySQL-Archiv `:3309` werden als zu prüfende Integrationsziele geführt. Ihre Existenz als laufende Services ist nicht bestätigt.
+- Die genannten Fachmodule M01–M19, vier Zonen, acht SQL-Domänen, 38 gemeinsamen Schlüssel, DIN 276, HOAI LP 1–9 und Stage-Gates bleiben als Domänen-, RBAC- und Audit-Anforderungen erhalten. Technische Quell-IDs sind nicht sichtbar; sichtbare Namen folgen dem kanonischen Register.
+- Eine Zerlegung der vier Monolithen erfolgt nur hinter abwärtskompatiblen Re-Export-Fassaden. Es erfolgt keine Löschung oder inkompatible Änderung bestehender Dateien, Engines, Tabellen oder Routen.
+- Die genannten Performance-Maßnahmen wie Route-Chunks, Dynamic Imports, Critical CSS, Web Worker, Virtual Scrolling, Prefetching und Caching beziehungsweise OPcache bleiben über Build- und Server-Adapter bestehen und werden gemessen.
+- Die genannten SQL-Endpunkte MariaDB `:3306`, MySQL-Mirror `:3308`, PostgreSQL `:5432` und MySQL-Archiv `:3309` werden als zu prüfende Integrationsziele geführt. Ihre Existenz als laufende Services ist nicht bestätigt.
 
-## 5. Master-Reiter, Spektren und fachliche Domänen
+## 7. Modul-Zusammenführung und Portal-Integration
 
-### 5.1 Kontexthierarchie
+### 7.1 Wo die Module zusammengeführt werden
 
-Die empfohlene Kontextkette lautet:
+Die Modulzusammenführung erfolgt an drei klar getrennten Stellen:
+
+1. **Bereichsmanifeste:** Jeder Bereich registriert seine Module in einem eigenen Manifest im Development-Bereich.
+2. **Root-OS-Registry:** `Root OS/registry/masterReiterRegistry.*` aggregiert die autorisierten Modulreferenzen für Master-Reiter, Unterreiter und Spektren.
+3. **Lama-OS-Portal:** `Lama OS/development/portal/` stellt Mandanten- und Benutzeransichten mit Mount-Slots für autorisierte Root-OS-Module bereit.
+
+Es erfolgt keine Duplizierung der Modulquellen in Lama OS und Root OS.
+
+### 7.2 Durchgängiger Modulfluss
+
+```text
+Root OS Development
+Infinity Matrix Module und Root-OS-Komposition
+        │ bereichsweiser Build
+Root OS Production
+Infinity Matrix Bundles und Registry
+        │ autorisierte Modulbereitstellung über APIs
+Lama OS Server
+PHP, Python, SQL, Identität und RBAC
+        │ freigegebene Module und Daten für Benutzer/Mandant
+Lama OS Production
+Web, Portal, Customizer und Customization Settings
+        │ Mount in Portal-Slots
+Registrierte Person mit zugeteilten Rechten
+```
+
+### 7.3 Portal-Regeln
+
+- Das Portal liegt in `Lama OS/development/portal/` und `Lama OS/production/portal/`.
+- Root OS liefert fachliche Module und Registry-Referenzen; Lama OS stellt die Portalansicht bereit.
+- Die Server-RBAC prüft Benutzer, Mandant, Projekt, Spektrum und Modulrechte bei jeder geschützten Anfrage.
+- Ein Mandant sieht nur Module, die für den eigenen Mandanten und die zugeteilte Rolle freigegeben sind.
+- Das Portal verwendet eigene SCSS-/JS-Systeme und eigene Production-Assets.
+- Root-OS-Module werden im Portal über Mount-Slots geladen, nicht durch Kopieren der Modulquellen.
+- Ohne gültige Online-Session werden keine geschützten Module oder Daten geladen.
+
+## 8. Master-Reiter, Spektren und fachliche Domänen
+
+### 8.1 Kontexthierarchie
 
 ```text
 Root OS
@@ -191,7 +297,7 @@ Root OS
 
 Die vier internen Domänen werden zusätzlich im Modulregister verwendet, sind aber keine zusätzliche Navigationsebene.
 
-### 5.2 Master-Reiter
+### 8.2 Master-Reiter
 
 Der Ebene-0-Prompt definiert folgende Master-Reiter und Unterreiter innerhalb der Root OS Shell:
 
@@ -207,11 +313,11 @@ Der Ebene-0-Prompt definiert folgende Master-Reiter und Unterreiter innerhalb de
 
 Die Root OS Shell ist die übergeordnete Orchestrierung und kein zusätzlicher sichtbarer Fachreiter. Die Unterreiter, Toolbar-Aktionen, Sidebar-Bäume und Farbkontexte werden deklarativ im `masterReiterRegistry` geführt.
 
-### 5.3 Bauspektren-Switcher
+### 8.3 Bauspektren-Switcher
 
 Der Switcher enthält zehn Spektren als Routing- und Darstellungs-Slots. Ihre exakten Bezeichnungen, Farben und Interaktionen müssen mit der Referenz-HTML abgeglichen werden. Da diese HTML-Datei in der aktuellen Sitzung nicht bereitgestellt wurde, werden keine Spektrennamen erfunden.
 
-### 5.4 Interne fachliche Domänen
+### 8.4 Interne fachliche Domänen
 
 Für den Modul-Katalog werden vier interne Domänen verwendet:
 
@@ -222,11 +328,11 @@ Für den Modul-Katalog werden vier interne Domänen verwendet:
 
 Diese Domänen gruppieren fachliche Module und ersetzen nicht die sechs Master-Reiter oder die zehn Spektren.
 
-## 6. Kanonisches Modulregister
+## 9. Kanonisches Modulregister
 
-Jedes Modul wird genau einmal im Modulregister geführt. Das Register ist die einzige Quelle für sichtbare Modulzuordnung und Ladelogik.
+Jedes Modul hat eine einzige kanonische ID und einen eindeutigen Eintrag im kanonischen Modulregister. Bereichsmanifeste referenzieren diesen Eintrag, ohne Modulquellen zu duplizieren. Das Register ist die einzige Quelle für sichtbare Modulzuordnung und Ladelogik.
 
-### 6.1 Benennung
+### 9.1 Benennung
 
 - **Sichtbarer Name:** fachlich und verständlich, nach Aufgabe oder Inhalt.
 - **Kanonische ID:** `infinity.<domäne>.<feature>`.
@@ -234,19 +340,21 @@ Jedes Modul wird genau einmal im Modulregister geführt. Das Register ist die ei
 - **Interne IDs:** werden nur für Verknüpfungen verwendet und sind nicht sichtbar.
 - **Keine numerischen Modulnamen:** Numerische Kürzel werden nicht als Produkt- oder Modulbezeichnungen verwendet.
 
-### 6.2 Felder eines Modul-Eintrags
+### 9.2 Felder eines Modul-Eintrags
 
 | Feld | Bedeutung |
 |---|---|
 | `id` | Eindeutige kanonische Modul-ID |
 | `displayName` | Sichtbarer, fachlicher Name |
 | `domain` | Planung, Ausführung, Finanzen oder Governance |
+| `sourceArea` | Herkunft aus Lama OS oder Root OS |
 | `masterTab` | Zugehöriger der sechs Master-Reiter |
 | `spectrum` | Zugehöriges Spektrum im Switcher |
 | `entry` | Technischer Einstiegspunkt des Moduls |
 | `styles` | Zugehörige SCSS-/CSS-Dateien |
 | `dependencies` | Benötigte andere Module und Services |
 | `permissions` | Erforderliche Rollen, Mandant, Projekt und Spektrum |
+| `portal` | `true`, wenn das Modul im Benutzer- oder Mandantenportal erscheinen soll |
 | `access` | `protected` als Standard oder `public-demo` als ausdrückliche Ausnahme |
 | `onlineOnly` | `true` für geschützte Module |
 | `loadMode` | aktiv, passiv, on-demand oder deaktiviert |
@@ -254,9 +362,9 @@ Jedes Modul wird genau einmal im Modulregister geführt. Das Register ist die ei
 | `source` | Technische Herkunft für Integration und Tests |
 | `build` | Zugehöriges Produktionsziel |
 
-## 7. Ladelogik, View-/Input- und Navigationslogik
+## 10. Ladelogik, View-/Input- und Navigationslogik
 
-### 7.1 Ladezustände
+### 10.1 Ladezustände
 
 | Zustand | Bedeutung |
 |---|---|
@@ -265,7 +373,7 @@ Jedes Modul wird genau einmal im Modulregister geführt. Das Register ist die ei
 | **on-demand** | Wird durch Auswahl des Moduls oder einer Ansicht nachgeladen |
 | **deaktiviert** | Für Rolle, Route, Mandant oder Spektrum nicht verfügbar |
 
-### 7.2 Startsequenz
+### 10.2 Startsequenz Root OS
 
 ```text
 Root OS Shell starten
@@ -280,20 +388,20 @@ Root OS Shell starten
     └── Root Control nicht in öffentlichen Ansichten laden
 ```
 
-Ohne gültige Online-Session werden keine geschützten Module oder geschützten Daten nachgeladen. Die Shell kann einen Anmeldungs- oder Sperrbildschirm anzeigen.
-
-### 7.3 Modulöffnen
+### 10.3 Startsequenz Lama-OS-Portal
 
 ```text
-Modul auswählen
+Lama-OS-Portal starten
     │
-    ├── Berechtigung und Spektrum prüfen
-    ├── bereits registriertes Modul verwenden oder on-demand laden
-    ├── ausschließlich dieses Modul und seine Abhängigkeiten laden
-    └── in Visual- und Input-Slot darstellen
+    ├── Benutzer und Mandant vom Server bestimmen
+    ├── RBAC und Spektrum prüfen
+    ├── autorisierte Root-OS-Registry abfragen
+    ├── freigegebene Module on-demand laden
+    ├── Portal-Slots mit View und Input mounten
+    └── keine geschützten Inhalte ohne gültige Session laden
 ```
 
-### 7.4 Interaktive Verträge
+### 10.4 Interaktive Verträge
 
 - Sidebar, `ToolbarMiddle`, Mount-Slot und Pfadleiste verwenden denselben aktiven Kontext.
 - View und Input sind getrennte Mount-Zonen; Fachmodule erhalten keine eigenen Shell-Kopien.
@@ -302,14 +410,14 @@ Modul auswählen
 - Vollbild zeigt nur den vollständigen Inhalt des ausgewählten Moduls und seine notwendigen Daten; andere Module werden nicht geladen.
 - Die Code-Ansicht ist ein separater, berechtigter Entwicklermodus und darf keine Geheimnisse, beliebigen Serverdateien oder unberechtigten Code-Ausführungen offenlegen.
 
-### 7.5 RBAC- und Spektrum-Isolation
+### 10.5 RBAC- und Spektrum-Isolation
 
 - Gesperrte Master-Reiter, Unterbereiche und Spektren werden für nicht berechtigte Rollen vollständig ausgeblendet; zugehörige Cross-Nav-Sprünge werden blockiert.
 - Innerhalb eines aktiven Spektrums sind für Nicht-Admins standardmäßig nur freigegebene projektbezogene und technische Bereiche sichtbar.
 - Kaufmännische und firmeninterne Bereiche sind im Spektrum standardmäßig aus und erscheinen nur bei ausdrücklicher Admin-Freigabe.
 - Die RBAC-Domänen für kaufmännische und firmeninterne Bereiche (`kaufm-geschaeftlich`, `kaufm-privat`, `mod-banking`, `mod-tax`, `mod-comms`) sowie für technische, projektbezogene und strategische Bereiche (`tech-projekte`, `tech-zuordnungen`, `tech-mandanten`, `mod-workspace`, `mod-lean`, `mod-mentoring`) werden im Registry und serverseitig durchgesetzt.
 
-### 7.6 Performance-Anforderungen
+### 10.6 Performance-Anforderungen
 
 - Selektives DOM-Patching statt Voll-Rerender bei Reiterwechseln.
 - Lazy Mounting inaktiver Module und Unterreiter; inaktive Bereiche halten nur kompakten State.
@@ -318,13 +426,14 @@ Modul auswählen
 - Scroll-Position pro Kontext speichern und bei der Navigation wiederherstellen.
 - Die im Prompt genannten Zielwerte von 60 fps beziehungsweise einem Frame-Budget unter 16 ms sind als Messziele zu testen, nicht als Garantie.
 
-## 8. Programmiersprachen und plattformübergreifende Architektur
+## 11. Programmiersprachen und plattformübergreifende Architektur
 
-### 8.1 Empfohlene Sprach- und Stack-Aufteilung
+### 11.1 Empfohlene Sprach- und Stack-Aufteilung
 
 | Bereich | Empfehlung |
 |---|---|
 | Root OS Shell, Modulregister, Navigation und gemeinsame Clients | **TypeScript** mit HTML/CSS/SCSS |
+| Lama OS Web, Portal, Customizer und Customization Settings | **TypeScript/JavaScript** mit SCSS; PHP für WordPress-Integration |
 | Vorhandene JavaScript-/MJS-Module | Über Adapter weiterverwenden; keine zwingende Umschreibung |
 | Server-APIs, Authentifizierung, RBAC und WordPress-Integration | **PHP 8** |
 | Vorhandene Rechen- und Fachengines | **Python** dort belassen, wo sie bereits existieren |
@@ -333,13 +442,13 @@ Modul auswählen
 | Mobile native Plugins | Nur bei Bedarf; Fachmodule bleiben in TypeScript |
 | Vorhandene Windows-Server-Skripte | **PowerShell** nur serverseitig und nach Audit |
 
-**Empfehlung:** TypeScript ist die gemeinsame Anwendungssprache für Root OS und die plattformübergreifenden Clients. Vorhandene PHP-, Python- und SQL-Komponenten bleiben serverseitig und werden über Verträge angebunden. Es wird nicht alles in eine einzige Sprache umgeschrieben.
+**Empfehlung:** TypeScript ist die gemeinsame Anwendungssprache für Root OS und die plattformübergreifenden Clients. Lama OS verwendet seinen eigenen Web-/Portal-Stack. Vorhandene PHP-, Python- und SQL-Komponenten bleiben serverseitig unter Lama OS und werden über Verträge angebunden.
 
-### 8.2 Plattform-Ziele
+### 11.2 Plattform-Ziele
 
 | Ziel | Empfohlene Technik | Gemeinsame Grundlage |
 |---|---|---|
-| Browser und `Lama-Bauwesen-WP` | Vorhandener Web-Stack über `index.*` | Root OS Shell und Produktionsobjekte |
+| Browser und `Lama-Bauwesen-WP` | Vorhandener Web-Stack über Lama OS und Root OS | Getrennte Production-Bereiche und Server-APIs |
 | macOS | Tauri als native Desktop-Hülle; Bundle als `.app`/`.dmg` | TypeScript-Frontend und Server-APIs |
 | Windows | Tauri als native Desktop-Hülle; Installer als `.exe` | TypeScript-Frontend und Server-APIs |
 | Android | Capacitor als native Hülle | Derselbe TypeScript-Frontend-Code und dieselben APIs |
@@ -349,21 +458,21 @@ Tauri und Capacitor sind Zielempfehlungen, keine in diesem Repository bereits vo
 
 Module werden als TypeScript-Bundles, Manifeste und API-Adapter erzeugt. Android, iOS, macOS und Windows erhalten daraus ihre jeweiligen Paketformate; es werden nicht für jedes Modul separate native Anwendungen neu geschrieben.
 
-## 9. Online-Registrierung, Zugang und Offline-Verhalten
+## 12. Online-Registrierung, Zugang und Offline-Verhalten
 
-### 9.1 Serverseitige Zugangskontrolle
+### 12.1 Serverseitige Zugangskontrolle
 
-- Registrierung und Autorisierung laufen serverseitig über die Identitätsschnittstelle und Root OS Backend, nicht innerhalb einer DMG- oder EXE-Datei.
+- Registrierung und Autorisierung laufen serverseitig über die Identitätsschnittstelle und den Lama-OS-Server, nicht innerhalb einer DMG- oder EXE-Datei.
 - Die vorhandene Spezifikation sieht standardmäßig Registrierung nur auf Einladung und Projektzuweisung vor. Eine öffentliche Selbstregistrierung erfordert eine ausdrückliche Änderung dieser Policy.
 - Authentifizierung kann über einen vorhandenen Identity-Provider oder einen OIDC/OAuth2-kompatiblen Dienst erfolgen; die konkrete Implementierung hängt vom vorhandenen Backend ab.
 - Server und APIs setzen Mandant, Projekt, Spektrum und RBAC durch. Clientseitige Ausblendungen sind nur Benutzeroberfläche und keine Sicherheitsgrenze.
 - Zugriffstoken werden kurzlebig und sicher gespeichert, beispielsweise im Betriebssystem-Keychain oder Keystore. Keine Zugangsdaten oder sensiblen Tokens werden in DMG, EXE, Android-/iOS-Pakete oder `localStorage` geschrieben.
 - Nur nicht sensible UI-Präferenzen dürfen lokal persistiert werden. Identität, Sitzungen und Berechtigungen bleiben serverseitig maßgeblich.
 
-### 9.2 Verhalten ohne Internet oder gültigen Zugang
+### 12.2 Verhalten ohne Internet oder gültigen Zugang
 
 ```text
-App starten
+App oder Portal starten
     │
     ├── lokale Shell und Anmeldemaske anzeigen
     ├── Online-Session prüfen
@@ -378,77 +487,95 @@ App starten
 
 Die Installationsdatei kann lokal gestartet werden und eine Anmeldemaske anzeigen. **Der geschützte Arbeitsbereich ist online-only: Ohne gültigen Online-Zugang werden keine geschützten Inhalte geladen und nicht aus einem lokalen Cache bereitgestellt.** Dadurch werden keine geschützten Fachinhalte in DMG oder EXE eingebettet. Öffentliche Demo- oder Sandbox-Inhalte können nur als ausdrücklich definierte Ausnahme offline verfügbar sein.
 
-## 10. Build und Auslieferung
+## 13. Build und Auslieferung
 
-Der Build-Prozess folgt diesen Schritten:
+Der Build-Prozess wird für jeden Bereich unabhängig ausgeführt:
 
-1. TypeScript-/JavaScript-Quellen prüfen und transpilieren.
-2. SCSS kompilieren.
-3. Module nach Master-Reiter, Spektrum und Schicht bündeln.
+1. TypeScript-/JavaScript-Quellen des Bereichs prüfen und transpilieren.
+2. SCSS des Bereichs kompilieren.
+3. Module des Bereichs nach Master-Reiter, Spektrum und Schicht bündeln.
 4. JavaScript und CSS minifizieren und mit Hashes versionieren.
-5. Laufzeit-Manifeste und Modulregister erzeugen.
-6. Interaktions-, Berechtigungs- und Regressionstests ausführen.
-7. Web-Assets für Browser, Tauri und Capacitor bereitstellen.
-8. Desktop- und Mobile-Pakete erst nach erfolgreicher Abnahme erzeugen.
+5. Laufzeit-Manifeste und Modulregister des Bereichs erzeugen.
+6. Customizer und Customization Settings des Bereichs einbinden.
+7. Interaktions-, Berechtigungs- und Regressionstests ausführen.
+8. Nur die Production-Ausgabe des betroffenen Bereichs aktualisieren.
+9. Web-Assets für Browser, Tauri und Capacitor bereitstellen.
+10. Desktop- und Mobile-Pakete erst nach erfolgreicher Abnahme erzeugen.
 
-Die Web-Ausgabe liegt im kanonischen Integrationspfad `Projects/Lama-Bauwesen-WP/Root OS/production/infinity-matrix-workspace/`. Generierte Dateien werden nicht manuell verändert. **Minified JavaScript (`*.min.js`) ist keine separate Programmiersprache „MinJS“.** Konkrete Build-Befehle werden erst nach Erkennen des vorhandenen Build-Systems festgelegt.
+Die Produktionsziele bleiben getrennt:
 
-## 11. Prompt- und Dokumentationsverbindung
+- Lama OS: `Lama OS/production/`
+- Root OS: `Root OS/production/infinity-matrix-workspace/`
 
-- Der Ebene-0-Prompt liegt als `00_ROOT_OS_GERUEST_PROMPT.md` im Integrationswurzelverzeichnis.
-- `ROOT_OS_DOKUMENTATION.md` ist die übergeordnete Dokumentation und soll diese Architekturspezifikation sowie die Detaildokumentation in `core/`, `registry/` und `slots/` verlinken.
+Generierte Dateien werden nicht manuell verändert. **Minified JavaScript (`*.min.js`) ist keine separate Programmiersprache „MinJS“.** Konkrete Build-Befehle werden erst nach Erkennen des vorhandenen Build-Systems festgelegt.
+
+Änderungen an SCSS, JS oder Customization Settings lösen den Build des betroffenen Bereichs und aller abhängigen Portal- oder Root-OS-Bundles aus. Das Produktionsmanifest wird mit Settings-Version und Asset-Hash aktualisiert.
+
+## 14. Prompt- und Dokumentationsverbindung
+
+- Der Ebene-0-Prompt liegt als `Root OS/00_ROOT_OS_GERUEST_PROMPT.md` im Root-OS-Integrationswurzelverzeichnis.
+- `Root OS/ROOT_OS_DOKUMENTATION.md` ist die übergeordnete Root-OS-Dokumentation und verlinkt diese Architekturspezifikation sowie die Detaildokumentation in `core/`, `registry/` und `slots/`.
+- `Lama OS/LAMA_OS_DOKUMENTATION.md` ist die übergeordnete Lama-OS-Dokumentation und verlinkt Web, Portal, Customizer, Customization Settings und Server.
+- Jeder Bereich besitzt eigene MD-Dateien; Detaildokumente liegen im eigenen Development-Bereich.
 - Detaildokumente erhalten ein hierarchisches Inhaltsverzeichnis mit Vorwärts-, Seitwärts- und Rückwärtslinks.
 - Tiefere Prompts vertiefen die Struktur, ohne Ebene 0 zu widersprechen oder zu umgehen.
 - Strukturelle Änderungen aktualisieren Detail- und Eltern-Dokumentation einschließlich Inhaltsverzeichnis und Links.
 - Die Dokumentation wird als sauberer aktueller Stand geführt; die Historie liegt in Git.
 - Die geforderte automatische Synchronisation der Dokumentation ist ein Umsetzungsauftrag und wird durch Tests und Prüfschritte verifiziert; sie wird durch dieses Dokument nicht als bereits vorhanden behauptet.
 
-## 12. Integrationsreihenfolge
+## 15. Integrationsreihenfolge
 
 | Phase | Aufgabe | Abnahmekriterium |
 |---|---|---|
-| 0 | Bestandsaufnahme und Sicherung | Tatsächliche Projects-Pfade, Referenz-HTML, Build-System und Abhängigkeiten sind erfasst; Sicherung und Git-Hygiene sind vorhanden |
-| 1 | Ebene-0-Shell | `core/`, `registry/` und `slots/` sind implementiert; 0 % Fachinhalt, Fachmodule sind nur leere Mount-Slots |
-| 2 | Verträge und Adapter | Vorhandene Infinity-Matrix-, PHP-, Python- und SQL-Teile sowie die Customizer-Bridge sind über kontrollierte Schnittstellen erreichbar |
-| 3 | Master-Reiter und Spektren | Sechs Master-Reiter und zehn Spektren sind deklarativ verdrahtet; HTML-Parität ist nach Bereitstellung der Referenz geprüft |
-| 4 | Ansichten und Build | Vollbild, Code-Ansicht, SCSS, Minification und Produktionsoutput sind getestet |
-| 5 | Zugang und Plattformen | Online-Registrierung, RBAC, Offline-Sperre sowie Web-, Desktop- und Mobile-Clients sind getestet |
-| 6 | Betrieb und Abnahme | Root Control, Audit, Berechtigungen und Regressionstests sind grün |
+| 0 | Bestandsaufnahme und Sicherung | Tatsächliche Projects-Pfade, Referenz-HTML, Git-Remotes, Build-System und Abhängigkeiten sind erfasst; Sicherung und Git-Hygiene sind vorhanden |
+| 1 | Bereichstrennung | Lama OS und Root OS haben getrennte Development- und Production-Bereiche sowie eigene MD-Dateien |
+| 2 | Ebene-0-Shell | `core/`, `registry/` und `slots/` sind implementiert; 0 % Fachinhalt, Fachmodule sind nur leere Mount-Slots |
+| 3 | Verträge und Adapter | Bestehende Infinity-Matrix-, Lama-OS-, PHP-, Python- und SQL-Teile sowie die Customizer-Bridge sind über kontrollierte Schnittstellen erreichbar |
+| 4 | Portal und Server | Lama-OS-Portal und Serveranbindung sind unter Lama OS verbunden; Mandanten- und Rollenfilter sind getestet |
+| 5 | Master-Reiter und Spektren | Sechs Master-Reiter und zehn Spektren sind deklarativ verdrahtet; HTML-Parität ist nach Bereitstellung der Referenz geprüft |
+| 6 | Ansichten und Build | Vollbild, Code-Ansicht, bereichsweise SCSS-/JS-Builds, Minification und getrennte Produktionsoutputs sind getestet |
+| 7 | Zugang und Plattformen | Online-Registrierung, RBAC, Offline-Sperre sowie Web-, Desktop- und Mobile-Clients sind getestet |
+| 8 | Betrieb und Abnahme | Root Control, Audit, Berechtigungen und Regressionstests sind grün |
 
 Nach jeder Phase ist eine ausdrückliche Freigabe erforderlich, bevor die nächste Phase beginnt.
 
-## 13. Abnahmekriterien
+## 16. Abnahmekriterien
 
 Die Zielarchitektur ist erst dann als umgesetzt zu betrachten, wenn:
 
-- der Ebene-0-Prompt und die Referenz-HTML am kanonischen Integrationspfad liegen und verlinkt sind,
+- der Ebene-0-Prompt und die Referenz-HTML am kanonischen Root-OS-Integrationspfad liegen und verlinkt sind,
+- Lama OS und Root OS eigene Development- und Production-Bereiche haben,
 - Root OS Shell, Root OS Backend und Lama OS eindeutig getrennt sind,
 - alle tatsächlich vorhandenen Module im kanonischen Register erfasst sind,
 - keine technischen Repository- oder Ordnernamen und keine numerischen Kürzel als sichtbare Modulnamen erscheinen,
-- Root OS Shell, Infinity Matrix, Customization Settings und Root Control getrennte Quell- und Produktionsziele haben,
+- jeder UI-Bereich eigene SCSS-/JS-Quellen, Build-Ausgaben und MD-Dokumentation hat,
+- die Git-Remotes der Bereiche im neuen Root-OS-Matrix-System dokumentiert sind,
 - die gemeinsame Shell nur einmal in `core/` implementiert ist und `registry/` sowie `slots/` keine Shell-Kopien enthalten,
 - aktive, passive und On-Demand-Module nachweisbar unterschiedlich behandelt werden,
 - View und Input getrennt sind und Vollbild nur den Inhalt des ausgewählten Moduls zeigt,
 - die Code-Ansicht berechtigt und sicher ist,
-- SCSS und TypeScript reproduzierbar gebaut werden können und minifiziertes JavaScript interaktiv bleibt,
-- Datenbankzugriffe ausschließlich serverseitig erfolgen,
+- SCSS und TypeScript bereichsweise reproduzierbar gebaut werden können und minifiziertes JavaScript interaktiv bleibt,
+- Customizer und Customization Settings mit den Produktionsassets synchronisiert sind,
+- das Lama-OS-Portal in Production enthalten ist und nur autorisierte Root-OS-Module für registrierte Personen und Mandanten zeigt,
+- Datenbankzugriffe ausschließlich serverseitig unter Lama OS erfolgen,
 - ohne gültige Online-Session keine geschützten Inhalte geladen oder lokal bereitgestellt werden,
-- Web-, macOS-, Windows-, Android- und iOS-Ziele dieselben Produktionsobjekte und Server-Verträge verwenden,
+- Web-, macOS-, Windows-, Android- und iOS-Ziele dieselben Bereichsproduktionsobjekte und Server-Verträge verwenden,
 - Root Control getrennt von öffentlichen Fachansichten bleibt,
 - die Dokumentationsverlinkung und Prompt-Hierarchie ohne Sackgassen funktionieren,
 - Regressionstests keine Fehler zeigen.
 
-## 14. Offene Eingaben und Annahmen
+## 17. Offene Eingaben und Annahmen
 
 Folgende Punkte sind ausdrücklich offen und werden nicht als Tatsachen behauptet:
 
 - Die referenzierte Datei `lama_infinity_matrix_root_os_bauspektren_switcher.html` wurde in dieser Sitzung nicht bereitgestellt. Visuelle Parität, genaue Spektrenbezeichnungen und interaktive Details müssen nach Bereitstellung geprüft werden.
 - Im aktuellen Repository sind keine `Projects/`-Quelldateien vorhanden. Die genannten Projects-Pfade sind Ziel- und Integrationsbezüge; ihre tatsächliche Existenz und Struktur müssen im Code-Audit bestätigt werden.
+- Der im Gespräch genannte Ordner `Lama OS-Film-Dev` ist als möglicher Bestands- oder Arbeitsordner zu verifizieren. Die kanonische Zielhierarchie verwendet den Pfad unter `Projects/Lama-Bauwesen-WP/`.
 - Tauri und Capacitor sind Empfehlungen für die spätere Plattform-Auslieferung und keine bereits installierten Abhängigkeiten.
-- Die Trennung zwischen Root OS Shell, Root OS Backend und Lama OS ist als konsistente Zielterminologie definiert und mit den vorhandenen Root-OS- und Lean-Spezifikationen abzustimmen.
+- Die Trennung zwischen Root OS Shell, Root OS Backend und Lama OS ist als konsistente Zielterminologie definiert und mit den vorhandenen Root-OS-, Lean- und Lama-OS-Spezifikationen abzustimmen.
 - Die bestehende Regel „Registrierung nur auf Einladung“ bleibt die Standardannahme, bis eine andere Policy ausdrücklich beschlossen wird.
 - Dieses Dokument erzeugt keine Apps, DMG-, EXE-, Android- oder iOS-Pakete und ändert keine vorhandene Fachlogik.
 
-## 15. Nächster sinnvoller Schritt
+## 18. Nächster sinnvoller Schritt
 
-Der nächste Schritt ist eine code-basierte Bestandsaufnahme zusammen mit der Referenz-HTML. Dabei werden die vorhandenen Module, Einstiegspunkte, Abhängigkeiten, Sprachen und Build-Werkzeuge erfasst. Anschließend werden sie dem kanonischen Register und den definierten Integrationspfaden zugeordnet. Erst danach kann die konkrete Implementierung beginnen.
+Der nächste Schritt ist eine code-basierte Bestandsaufnahme zusammen mit der Referenz-HTML und den Git-Remotes. Dabei werden die vorhandenen Lama-OS-, Portal-, Server- und Infinity-Matrix-Bereiche, ihre Einstiegspunkte, Abhängigkeiten, Sprachen und Build-Werkzeuge erfasst. Anschließend werden sie den definierten Bereichs-, Git-, Dokumentations- und Integrationspfaden zugeordnet. Erst danach kann die konkrete Implementierung beginnen.
