@@ -345,6 +345,35 @@ Die folgenden Bestandsbezüge stammen aus den bereitgestellten Dokumenten. Ihre 
 - Sichtbare Bezeichnungen der Überwachung können individuell gewählt werden; technische Quellennamen bleiben in Dokumentation und Schnittstellen nachvollziehbar.
 - Produktionsdokumentation beschreibt für jeden Bereich visuelle Hierarchie, Navigation, Datenfluss, RBAC und Build-Logik.
 
+### 5.2 Lama OSX / Lama OS 2.0 – Customizer-Kontext und Sicherungskonzept
+
+**Status:** Zielinformation und Anforderungsbeschreibung. Es ist keine bereits erfolgte Kopie oder Implementierung.
+
+#### Customizer- und Kontextlogik
+
+- Der aktive Lama-OS-/WordPress-Kontext wird erkannt: Dashboard, Seite, Content-Bereich, Sidebar und konkretes Feld.
+- Sofern eine zugeordnete Customizer-Funktion existiert, ist ein direkter Sprung zum passenden WordPress-Customizer-Control möglich.
+- Ein Rechtsklick-Kontextmenü kann verknüpfte Funktionen wie die Anpassung der Menüleiste anbieten. Es werden nur tatsächlich registrierte Funktionen für den jeweiligen Kontext angeboten.
+- Dieselbe Kontextlogik ist für Root OS, Portal, Sidebar und Content-Ansichten sowie für Vorwärts- und Rückwärtsnavigation vorgesehen.
+- Im WordPress geänderte Einstellungen bleiben der aktive, persistente Stand und werden von Lama OS und Root OS verwendet.
+- Laufende Vorschauen verwenden CSS-Variablen. SCSS-Standardwerte werden über einen kontrollierten Build-/Settings-Prozess beim Speichern oder Deployment aktualisiert, nicht durch eine unkontrollierte SCSS-Neukompilierung im Browser.
+- Geschützte Inhalte werden ohne gültige Anmeldung nicht geladen oder angezeigt.
+
+#### Lama OSX / Lama OS 2.0 und Pfadverbindung
+
+- `Lama OSX` ist der temporäre Integrationsname für eine Kopie von Lama OS. Der vorgesehene Zielpfad ist `Projects/Lama-Bauwesen-WP/lama-bauwesen/wp-content/themes/lamaOSX/`.
+- `Lama OS 2.0` ist die später validierte Zielgeneration mit der neuen Struktur. Der Name kann nach erfolgreicher Validierung angepasst werden.
+- Das bestehende Lama OS bleibt bis zur erfolgreich getesteten Integration unverändert.
+- Das tatsächliche Kopieren, die Pfadanlage und die Umbenennung sind durch diese Dokumentation nicht ausgeführt, da die Theme-Quellen im Repository nicht vorliegen.
+
+#### Sicherungskonzept
+
+- Vor Beginn wird der letzte stabile Lama-OS-Stand als fester Git-Referenzpunkt geführt.
+- Ab diesem Punkt werden Lama OS 2.0 und alle Verbindungen einheitlich mit der neuen Struktur entwickelt.
+- Es werden keine zusätzlichen Zwischensicherungskopien angelegt. Geführt werden nur die letzte stabile Referenz und die normale Git-Historie.
+- Obsolete lokale Sicherungskopien können nach erfolgreicher Verifizierung und separater Freigabe entfernt werden. Remote-Branches, Tags und die Git-Historie werden durch diese Spezifikation nicht gelöscht.
+- Ab der Validierung gilt die verbesserte Lama-OS-2.0-Struktur als neuer Standard.
+
 ## 6. Bestandslogik, die nicht verloren geht
 
 Die folgenden Punkte sind aus den Ausgangsdokumenten übernommene Anforderungen. Ihre technische Umsetzung und der tatsächliche Bestandsstand sind im Code-Audit zu prüfen.
@@ -718,6 +747,7 @@ Folgende Punkte sind ausdrücklich offen und werden nicht als Tatsachen behaupte
 - Die referenzierte Datei `lama_infinity_matrix_root_os_bauspektren_switcher.html` wurde in dieser Sitzung nicht bereitgestellt. Visuelle Parität, genaue Spektrenbezeichnungen und interaktive Details müssen nach Bereitstellung geprüft werden.
 - Im aktuellen Repository sind keine `Projects/`-Quelldateien vorhanden. Die genannten Projects-Pfade sind Ziel- und Integrationsbezüge; ihre tatsächliche Existenz und Struktur müssen im Code-Audit bestätigt werden.
 - Der bereitgestellte Pfad `Projects/Lama-Bauwesen-WP/lama-bauwesen/wp-content/themes/lamaOS/` ist das verbindliche Integrationsziel; seine Existenz und Struktur im Repository müssen im Code-Audit bestätigt werden.
+- Die Theme-Quellen für eine tatsächliche Kopie als `lamaOSX` oder `Lama OS 2.0` sind im Repository nicht vorhanden. Kopie, Pfadanlage und Löschung alter Sicherungen sind separate Umsetzungsschritte.
 - Tauri und Capacitor sind Empfehlungen für die spätere Plattform-Auslieferung und keine bereits installierten Abhängigkeiten.
 - Die Trennung zwischen Root OS Shell, Root OS Backend und Lama OS ist als konsistente Zielterminologie definiert und mit den vorhandenen Root-OS-, Lean- und Lama-OS-Spezifikationen abzustimmen.
 - Die bestehende Regel „Registrierung nur auf Einladung“ bleibt die Standardannahme, bis eine andere Policy ausdrücklich beschlossen wird.
