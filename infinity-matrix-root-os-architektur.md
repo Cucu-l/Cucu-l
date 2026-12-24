@@ -312,6 +312,34 @@ Die Builds werden bereichsweise ausgeführt:
 
 Gemeinsame Verträge in `shared/` dürfen verwendet werden; vollständige SCSS-/JS-Oberflächenlogik darf nicht dupliziert werden.
 
+### 4.4 Dateityp- und Build-Registry
+
+Zusätzliche Dateitypen werden nur berücksichtigt, wenn sie im Bestands- oder Zielaudit vorhanden sind oder ausdrücklich benötigt werden. Es werden keine Dateitypen erfunden und nichts pauschal kompiliert.
+
+| Dateityp | Build- und Integrationsbehandlung | Produktionsziel |
+|---|---|---|
+| `.ts`, `.tsx` | TypeScript-Typecheck, Transpilieren, Bündeln und Minifizieren | Bereichs-JS-Bundle |
+| `.js`, `.mjs`, `.cjs`, `.jsx` | Vorhandene Module über Adapter bündeln und minifizieren; keine zwingende Umschreibung | Bereichs-JS-Bundle |
+| `.scss`, `.sass`, `.css` | SCSS kompilieren, CSS minifizieren und Tokens synchronisieren | Bereichs-CSS |
+| `.html`, `.htm` | Templates und Views; nur mit einer vorhandenen Template-Engine bauen | View-Assets |
+| `.json` | Manifeste und Settings validieren, versionieren und hashen | Manifeste |
+| `.md` | Clean-Dokumentation und hierarchische Links automatisch aktualisieren | MD-Dokumentation |
+| `.php` | PHP-8-Lint und serverseitiges Deployment; keine Browser-Kompilierung | Server-Deployment |
+| `.py` | Python-Engines serverseitig bündeln und testen | Server-Deployment |
+| `.sql` | Migrationen versioniert ausführen; keine Client-Kompilierung | Server/Data |
+| `.rs` | Nur die Tauri-native Hülle mit Cargo bauen | Desktop-Paket |
+| `.ps1` | PowerShell nur serverseitig und nach Audit | Server-Skripte |
+| `.3ds`, `.obj`, `.glb`, `.gltf`, SVG-, Bild- und Font-Assets | Bestandsaudit, optional optimieren oder konvertieren und on-demand laden | Optimierte Assets |
+| Unbekannte Dateitypen | Nicht automatisch kompilieren; zuerst klassifizieren und freigeben | Audit |
+
+**Build-Regeln:**
+
+- Jeder Dateityp erhält eine ausdrückliche Entscheidung: kompilieren, bündeln, minifizieren, konvertieren, unverändert übernehmen oder auditieren.
+- Vorhandene Bestandsdateien werden inventarisiert und über Adapter übernommen; es erfolgt keine Löschung oder inkompatible Änderung.
+- 3D- und andere Assets werden nicht als Anwendungscode kompiliert, sondern bei Bedarf optimiert, konvertiert und on-demand geladen.
+- Die Build-Reihenfolge ist Typecheck/Lint, SCSS, JS/TypeScript-Bundles, Assets, Manifeste, Tests und Production.
+- Bundlegröße, Ladezeit und Frame-Budget werden gemessen; maximale Effizienz wird nicht pauschal garantiert.
+
 ## 5. Quellen- und Verbindungsmatrix
 
 Die folgenden Bestandsbezüge stammen aus den bereitgestellten Dokumenten. Ihre tatsächliche Ordnerexistenz und Struktur müssen im Code-Audit bestätigt werden.
@@ -636,6 +664,8 @@ Der Build-Prozess wird für jeden Bereich unabhängig ausgeführt:
 11. Web-Assets für Browser, Tauri und Capacitor bereitstellen.
 12. Desktop- und Mobile-Pakete erst nach erfolgreicher Abnahme erzeugen.
 
+Zusätzliche Dateitypen werden nach der Dateityp- und Build-Registry in Abschnitt 4.4 behandelt.
+
 Die Produktionsziele bleiben getrennt:
 
 - Lama OS: `Lama OS/production/`
@@ -701,6 +731,7 @@ Die Zielarchitektur ist erst dann als umgesetzt zu betrachten, wenn:
 - View und Input getrennt sind und Vollbild nur den Inhalt des ausgewählten Moduls zeigt,
 - die Code-Ansicht berechtigt und sicher ist,
 - SCSS und TypeScript bereichsweise reproduzierbar gebaut werden können und minifiziertes JavaScript interaktiv bleibt,
+- zusätzliche Dateitypen wie MJS, TypeScript und 3D-Assets in der Build-Registry erfasst und nur nach Audit kompiliert oder konvertiert werden,
 - Customizer und Customization Settings mit den Produktionsassets synchronisiert sind,
 - das Lama-OS-Portal in Production enthalten ist und nur autorisierte Root-OS-Module für registrierte Personen und Mandanten zeigt,
 - Datenbankzugriffe ausschließlich serverseitig unter Lama OS erfolgen,
